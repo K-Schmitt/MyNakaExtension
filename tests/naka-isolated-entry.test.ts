@@ -28,6 +28,7 @@ const documentListeners: { type: string; fn: unknown; capture: boolean }[] = [];
 const requests: { url: string; init: RequestInit }[] = [];
 // What the entry sent while it loaded, kept apart from what later tests make it send.
 const sentAtLoad: unknown[] = [];
+let readsAtLoad = 0;
 
 const page = {
   addEventListener: (type: string, fn: PageListener, capture?: boolean) => {
@@ -41,6 +42,9 @@ const player = {
     currentSrc: string;
   },
 };
+
+const COOKIE = "nk_ui=classic; sid=COOKIE-MARKER-9a2c";
+let cookieReads = 0;
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -69,6 +73,10 @@ beforeAll(async () => {
         : null,
   });
   vi.stubGlobal("document", {
+    get cookie() {
+      cookieReads += 1;
+      return COOKIE;
+    },
     addEventListener: (type: string, fn: unknown, capture: boolean) => {
       documentListeners.push({ type, fn, capture });
     },
@@ -91,6 +99,7 @@ beforeAll(async () => {
   vi.resetModules();
   await import("../src/content/naka-isolated");
   sentAtLoad.push(...toWorker);
+  readsAtLoad = cookieReads;
 });
 
 afterAll(() => {
@@ -107,6 +116,11 @@ function ask(msg: unknown, sender: object = { id: EXT }) {
 describe("isolated-world entry", () => {
   it("says naka-ready once, at load", () => {
     expect(sentAtLoad).toEqual([{ type: "naka-ready" }]);
+  });
+
+  it("reads the page's cookies once, at load", () => {
+    expect(cookieReads).toBe(readsAtLoad);
+    expect(readsAtLoad).toBe(1);
   });
 
   it("binds one runtime listener, one page listener, the URL poll and the sampler", () => {
@@ -238,5 +252,9 @@ describe("isolated-world entry", () => {
     const seen = strings([toWorker, all.answers]).join(" ");
     expect(seen).not.toContain(TOKEN);
     expect(seen).not.toContain(EMAIL);
+    // The token goes to the Naka API in a request, the cookies go nowhere.
+    const everything = strings([toWorker, all.answers, requests]).join(" ");
+    expect(everything).not.toContain("COOKIE-MARKER-9a2c");
+    expect(cookieReads).toBe(1);
   });
 });

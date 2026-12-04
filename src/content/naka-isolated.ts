@@ -10,6 +10,7 @@ import { createFicheController } from "./fiche-controller";
 import { guardFicheInput } from "./fiche-input-guard";
 import { createFicheWorkerPort } from "./fiche-worker-port";
 import { readAccount } from "./naka-bridge";
+import { nakaFront } from "./naka-front";
 import { type NakaTabHandle, startNakaTab } from "./naka-tab";
 import { createTabListener } from "./naka-tab-listener";
 import { readNakaToken } from "./naka-token";
@@ -21,15 +22,7 @@ import { createEndUi } from "./ui/end-ui";
 import { gridPorts } from "./ui/fiche-grid-dom";
 import { fichePagePorts } from "./ui/fiche-page-ports";
 import { createFicheUi } from "./ui/fiche-ui";
-import {
-  DEJA_VU,
-  GRID,
-  HERO,
-  HOME,
-  MA_LISTE,
-  PANEL,
-  ROW_SHAPE,
-} from "./ui/front-dom-nouveau";
+import { frontDom } from "./ui/front-dom";
 import { homeRowPorts } from "./ui/home-row-page";
 import { createHomeRowUi } from "./ui/home-row-ui";
 import { maListePorts } from "./ui/ma-liste-button";
@@ -64,6 +57,9 @@ chrome.runtime.onMessage.addListener(
   createTabListener(chrome.runtime.id, client, () => readAccount(localStorage)),
 );
 
+// The front Naka serves, read once at load; the cookie string goes no further than this call.
+const dom = frontDom(nakaFront(document.cookie));
+
 const pageTimer = {
   set: (fn: () => void, ms: number) => setTimeout(fn, ms),
   clear: (handle: unknown) =>
@@ -78,25 +74,18 @@ const blocks = wireBlocks({
     pageSeenWatch(window as unknown as ObserverWindow),
     (onChange) => watchPlayerPanels(document, observeBody, onChange),
   ),
-  homeUi: createHomeRowUi(homeRowPorts(document, HOME)),
+  homeUi: createHomeRowUi(homeRowPorts(document, dom.home)),
   now: () => Date.now(),
   titleOf: createTitleLookup((contentId) => client.contentById(contentId)),
 });
 
-const ficheUi = createFicheUi(
-  fichePagePorts(document, pageTimer, {
-    panel: PANEL,
-    rowShape: ROW_SHAPE,
-    grid: GRID,
-    hero: HERO,
-  }),
-);
+const ficheUi = createFicheUi(fichePagePorts(document, pageTimer, dom));
 let tab: NakaTabHandle | undefined;
 const fiche = createFicheController({
   ...createFicheWorkerPort((msg) => chrome.runtime.sendMessage(msg)),
-  ...gridPorts(document, () => window.innerHeight, GRID),
-  ...maListePorts(document, MA_LISTE),
-  ...dejaVuPorts(document, DEJA_VU, GRID),
+  ...gridPorts(document, () => window.innerHeight, dom.grid),
+  ...maListePorts(document, dom.maListe),
+  ...dejaVuPorts(document, dom.dejaVu, dom.grid),
   // `tab` is bound once `startNakaTab` returns: a click comes long after, from an answer.
   noteOwnVu: (ids) => tab?.noteWatched(ids),
   noteOwnUnvu: (ids) => tab?.noteUnwatched(ids),

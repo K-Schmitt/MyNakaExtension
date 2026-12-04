@@ -1,4 +1,4 @@
-// The keepers' ports over Naka's « À propos » facts (`dl.nh-fiche-facts` in `section.nh-fiche-about`): our
+// The keepers' ports over Naka's « À propos » facts: our
 // two rows stay its last children, in order, and the actions host stays right after it. The row keeper's
 // rule serves as is: for the rows, Naka's last fact stands for its anchor; for the actions, the list does. Without the panel,
 // nothing is placed. Putting a part where it already is does nothing, so a keeper cannot loop on its own

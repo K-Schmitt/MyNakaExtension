@@ -12,7 +12,7 @@ function positiveInt(digits: string | undefined): number | undefined {
   return Number.isSafeInteger(value) && value >= 1 ? value : undefined;
 }
 
-/** The number that ends `span.nh-ep-num` (« 12 » → 12); undefined when the code has none. */
+/** The number that ends an episode number (« 12 » → 12); undefined when the code has none. */
 export function episodeNumber(
   code: string | null | undefined,
 ): number | undefined {
