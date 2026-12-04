@@ -1,5 +1,5 @@
-// Which of Naka's two fronts the tab shows. Fact (spec 2026-11-27 §3): the classic front
-// sets the cookie nk_ui=classic, the new front has no such cookie, and switching reloads
+// Which of Naka's two fronts the tab shows. Fact (owner's check of 2026-11-27): the classic
+// front sets the cookie nk_ui=classic, the new front has no such cookie, and switching reloads
 // the page. Only nk_ui is compared, to the exact value "classic"; the string is not kept.
 
 export type NakaFront = "ancien" | "nouveau";

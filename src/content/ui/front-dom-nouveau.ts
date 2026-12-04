@@ -1,6 +1,7 @@
-// The new front's anchors: what its title page looks like to the extension (episode grid, buttons, info panel). Facts from the probes
-// of 2026-11-22 (the rows are `li.nh-ep-row` inside `ol.nh-list` only, so a row elsewhere on the page never gets
-// the shown season's stars). Nothing else in the extension names these selectors.
+// The new front's anchors: what its title page looks like to the extension (episode grid, buttons, info panel).
+// Facts from the probes of 2026-11-22 (the rows are `li.nh-ep-row` inside `ol.nh-list` only, so a row elsewhere
+// never gets the shown season's stars). Nothing else in the extension names these selectors, except the twin
+// home module (home-row-dom).
 
 import type { DejaVuAnchors } from "./deja-vu-button";
 import type { GridAnchors } from "./fiche-grid-dom";

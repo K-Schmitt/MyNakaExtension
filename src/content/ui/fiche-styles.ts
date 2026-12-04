@@ -66,5 +66,5 @@ function chipSheet(height: string, font: string): string {
 // The chip in the hero badges: 23 px, the height of Naka's own rating badge.
 export const CHIP_SHEET: string = chipSheet("23px", "600 13px/21px");
 
-// The chip in a line of text: 20 px, the plan's value, to adjust at the check if the line grows.
+// The chip in a line of text: 20 px, to sit in the line; to adjust after a live check if the line grows.
 export const CHIP_SHEET_META: string = chipSheet("20px", "600 12px/18px");
