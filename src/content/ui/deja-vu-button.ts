@@ -7,6 +7,7 @@
 
 import type { FichePorts } from "../fiche-ports";
 import { clickEpisodeVu, episodeVuState } from "./fiche-grid-dom";
+import { GRID } from "./front-dom-nouveau";
 
 const ACTION = "div.nh-fiche-actions > button.nh-fiche-act";
 const OFF = `${ACTION}[title="Marquer comme vu"]`;
@@ -29,9 +30,11 @@ export function dejaVuPorts(
 ): Pick<FichePorts, "dejaVu" | "clickDejaVu" | "clickDejaVuOff"> {
   return {
     dejaVu: (episode) =>
-      episode === undefined ? filmState(doc) : episodeVuState(doc, episode),
+      episode === undefined
+        ? filmState(doc)
+        : episodeVuState(doc, episode, GRID),
     clickDejaVu(episode) {
-      if (episode !== undefined) clickEpisodeVu(doc, episode);
+      if (episode !== undefined) clickEpisodeVu(doc, episode, GRID);
       else doc.querySelector(OFF)?.click();
     },
     clickDejaVuOff() {

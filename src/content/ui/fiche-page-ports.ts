@@ -8,6 +8,7 @@ import type { HeroBadges, HeroRating } from "./fiche-hero-place";
 import { watchPage } from "./fiche-page-watch";
 import type { PanelElement } from "./fiche-panel-dom";
 import type { FicheUiPorts } from "./fiche-ui";
+import { GRID } from "./front-dom-nouveau";
 import { type ObserverWindow, pageSeenWatch } from "./star-visibility-dom";
 
 const BADGES = "header.nh-fiche-hero div.nh-fiche-badges";
@@ -21,13 +22,13 @@ export function fichePagePorts(doc: Document, timer: EndTimer): FicheUiPorts {
       doc.querySelector(INFO_PANEL) as unknown as PanelElement | null,
     timer,
     now: () => Date.now(),
-    dropdownSeason: () => dropdownSeason(doc),
+    dropdownSeason: () => dropdownSeason(doc, GRID),
     badges: () => doc.querySelector(BADGES) as unknown as HeroBadges | null,
     rating: () =>
       doc.querySelector(
         `${BADGES} > span.nh-rating`,
       ) as unknown as HeroRating | null,
-    boxes: () => episodeBoxes(doc),
+    boxes: () => episodeBoxes(doc, GRID),
     watch: (onChange) => watchPage(doc, onChange),
     // One visibility observer for the page's star rows and write buttons.
     seen: pageSeenWatch(window as unknown as ObserverWindow),
