@@ -3,7 +3,6 @@
 // listed. Clicking it lets Naka's page send its own request and update the class, so the button stays right
 // after our writes. Read only, but for that one click.
 
-
 import type { FichePorts } from "../fiche-ports";
 
 /** What a front's title page calls the button: its selector, and the class it carries while the title is listed. */

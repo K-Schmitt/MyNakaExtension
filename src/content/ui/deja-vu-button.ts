@@ -5,7 +5,6 @@
 // the seen ones, after « Annuler » or « Retirer la note »), so each click turns it one way only. Naka's page
 // then sends its own request and the button follows.
 
-
 import type { FichePorts } from "../fiche-ports";
 import {
   clickEpisodeVu,
