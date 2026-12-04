@@ -46,6 +46,21 @@ const player = {
 const COOKIE = "nk_ui=classic; sid=COOKIE-MARKER-9a2c";
 let cookieReads = 0;
 
+const frontsAsked: string[] = [];
+
+vi.mock("../src/content/ui/front-dom", async () => {
+  const real = await vi.importActual<
+    typeof import("../src/content/ui/front-dom")
+  >("../src/content/ui/front-dom");
+  return {
+    ...real,
+    frontDom: (front: "ancien" | "nouveau") => {
+      frontsAsked.push(front);
+      return real.frontDom(front);
+    },
+  };
+});
+
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 beforeAll(async () => {
@@ -121,6 +136,10 @@ describe("isolated-world entry", () => {
   it("reads the page's cookies once, at load", () => {
     expect(cookieReads).toBe(readsAtLoad);
     expect(readsAtLoad).toBe(1);
+  });
+
+  it("wires the front the cookie names, once", () => {
+    expect(frontsAsked).toEqual(["ancien"]);
   });
 
   it("binds one runtime listener, one page listener, the URL poll and the sampler", () => {
