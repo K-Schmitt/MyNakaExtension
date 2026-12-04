@@ -21,7 +21,7 @@ import { createEndUi } from "./ui/end-ui";
 import { gridPorts } from "./ui/fiche-grid-dom";
 import { fichePagePorts } from "./ui/fiche-page-ports";
 import { createFicheUi } from "./ui/fiche-ui";
-import { GRID } from "./ui/front-dom-nouveau";
+import { DEJA_VU, GRID, MA_LISTE } from "./ui/front-dom-nouveau";
 import { homeRowPorts } from "./ui/home-row-page";
 import { createHomeRowUi } from "./ui/home-row-ui";
 import { maListePorts } from "./ui/ma-liste-button";
@@ -80,8 +80,8 @@ let tab: NakaTabHandle | undefined;
 const fiche = createFicheController({
   ...createFicheWorkerPort((msg) => chrome.runtime.sendMessage(msg)),
   ...gridPorts(document, () => window.innerHeight, GRID),
-  ...maListePorts(document),
-  ...dejaVuPorts(document),
+  ...maListePorts(document, MA_LISTE),
+  ...dejaVuPorts(document, DEJA_VU, GRID),
   // `tab` is bound once `startNakaTab` returns: a click comes long after, from an answer.
   noteOwnVu: (ids) => tab?.noteWatched(ids),
   noteOwnUnvu: (ids) => tab?.noteUnwatched(ids),

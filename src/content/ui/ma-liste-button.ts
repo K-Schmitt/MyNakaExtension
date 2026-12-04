@@ -5,8 +5,8 @@
 
 import type { FichePorts } from "../fiche-ports";
 
-const BUTTON = "div.dcpl-split > button.nh-btn:first-child";
-const ACTIVE = "is-on";
+/** What a front's title page calls the button: its selector, and the class it carries while the title is listed. */
+export type MaListeAnchors = { button: string; active: string };
 
 /** The slice of Naka's button read and clicked here: a real `button` has all of it. */
 export type MaListeElement = {
@@ -17,12 +17,18 @@ export type MaListeDoc = {
   querySelector(selector: string): MaListeElement | null;
 };
 
-export function maListeButton(doc: MaListeDoc): MaListeElement | null {
-  return doc.querySelector(BUTTON);
+export function maListeButton(
+  doc: MaListeDoc,
+  anchors: MaListeAnchors,
+): MaListeElement | null {
+  return doc.querySelector(anchors.button);
 }
 
-export function isInMaListe(button: MaListeElement): boolean {
-  return button.classList.contains(ACTIVE);
+export function isInMaListe(
+  button: MaListeElement,
+  anchors: MaListeAnchors,
+): boolean {
+  return button.classList.contains(anchors.active);
 }
 
 export function clickMaListe(button: MaListeElement): void {
@@ -31,14 +37,15 @@ export function clickMaListe(button: MaListeElement): void {
 
 export function maListePorts(
   doc: MaListeDoc,
+  anchors: MaListeAnchors,
 ): Pick<FichePorts, "maListe" | "clickMaListe"> {
   return {
     maListe() {
-      const button = maListeButton(doc);
-      return button === null ? undefined : isInMaListe(button);
+      const button = maListeButton(doc, anchors);
+      return button === null ? undefined : isInMaListe(button, anchors);
     },
     clickMaListe() {
-      const button = maListeButton(doc);
+      const button = maListeButton(doc, anchors);
       if (button !== null) clickMaListe(button);
     },
   };

@@ -3,7 +3,9 @@
 // (`v1.0.0` read every `div.dcf-ep`), so a box elsewhere on the page never gets the shown season's stars.
 // Nothing else in the extension names these selectors.
 
+import type { DejaVuAnchors } from "./deja-vu-button";
 import type { GridAnchors } from "./fiche-grid-dom";
+import type { MaListeAnchors } from "./ma-liste-button";
 
 export const GRID: GridAnchors = {
   box: "div.dcf-ep-grid div.dcf-ep",
@@ -14,4 +16,14 @@ export const GRID: GridAnchors = {
   vu: "button.dcf-vu",
   vuOff: "is-off",
   seasonDropdown: "button.dcf-season-dd",
+};
+
+export const MA_LISTE: MaListeAnchors = {
+  button: ".dcpl-split > button.dc-btn-soft",
+  active: "is-active",
+};
+
+export const DEJA_VU: DejaVuAnchors = {
+  off: 'div.dcf-actions > button.dc-btn-soft[title="Marquer comme vu"]',
+  on: 'div.dcf-actions > button.dc-btn-soft[title="Retirer des titres vus"]',
 };
