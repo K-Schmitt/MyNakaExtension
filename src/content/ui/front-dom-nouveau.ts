@@ -1,4 +1,4 @@
-// What the new front's title page looks like to the episode grid: the anchors it reads. Facts from the probes
+// The new front's anchors: what its title page looks like to the extension (episode grid, buttons, info panel). Facts from the probes
 // of 2026-11-22 (the rows are `li.nh-ep-row` inside `ol.nh-list` only, so a row elsewhere on the page never gets
 // the shown season's stars). Nothing else in the extension names these selectors.
 

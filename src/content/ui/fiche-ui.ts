@@ -1,4 +1,4 @@
-// The title page UI the controller renders into: our two rows in Naka's « À propos » facts, the actions right
+// The title page UI the controller renders into: our two rows in Naka's info panel, the actions right
 // after them, the hero chip and the episode boxes, all taken off when the tab leaves the title page (an
 // undefined view).
 
