@@ -1,9 +1,9 @@
-// The two SensCritique rows at the end of Naka's « À propos » facts (`dl.nh-fiche-facts`), in Naka's own
-// style: « SensCritique » and the average, « Ta note » and the ten stars. They copy Naka's facts (a bare
-// `div` holding a `dt` label and a `dd` value) so its styles apply; the stars sit in a closed host inside the
-// value, and their row spans both columns of the facts grid (ten stars are 216 px, a cell 213). The row
-// keeper puts them back at the end of the list whenever Naka redraws the section. Input stops at the rows. Texts go through
-// textContent; the stars are built again only when what they show changed, so their focus stays.
+// The two SensCritique rows at the end of Naka's info panel, in Naka's own style: « SensCritique » and the
+// average, « Ta note » and the ten stars. They copy the shape of Naka's own rows on the front shown (its tags,
+// its class, the inline style of the stars row) so its styles apply; the stars sit in a closed host inside the
+// value. The row keeper puts them back at the end of the panel whenever Naka redraws the section. Input stops
+// at the rows. Texts go through textContent; the stars are built again only when what they show changed, so
+// their focus stays.
 
 import type { FicheProduct } from "../../ext/fiche-answers";
 import type { FicheView } from "../fiche-view";
@@ -25,24 +25,35 @@ import { createClosedHost } from "./row-host";
 import { createRowKeeper } from "./row-keeper";
 import type { SeenWatch } from "./star-visibility";
 
-const WIDE_ROW = "grid-column: span 2";
 const STARS_DECLARATIONS = [
   "all: initial",
   "display: inline-block",
   "vertical-align: middle",
 ];
 
+/** How Naka's own rows are made on this front, which ours copy. */
+export type InfoRowShape = {
+  /** The class of the row, "" for none. */
+  rowClass: string;
+  label: "dt" | "span";
+  value: "dd" | "span";
+  /** The inline style of the « Ta note » row, "" for none. */
+  starsRowStyle: string;
+};
+
 export type FicheRowsPorts = PanelPlace & {
   doc: Pick<DocLike, "createElement">;
   seen: SeenWatch;
+  rowShape: InfoRowShape;
 };
 
-function infoRow(doc: Maker, label: string, style = "") {
+function infoRow(doc: Maker, shape: InfoRowShape, label: string, style = "") {
   const row = doc.createElement("div");
+  if (shape.rowClass !== "") row.className = shape.rowClass;
   if (style !== "") row.style.cssText = style;
-  const name = doc.createElement("dt");
+  const name = doc.createElement(shape.label);
   name.textContent = label;
-  const value = doc.createElement("dd");
+  const value = doc.createElement(shape.value);
   row.appendChild(name);
   row.appendChild(value);
   stopAtHost(row, ROW_STOPPED_EVENTS);
@@ -69,9 +80,9 @@ function starsOf(
 
 // Made on the first show, never while the tab's entry runs (the title page may never come).
 function createRows(ports: FicheRowsPorts) {
-  const { doc } = ports;
-  const average = infoRow(doc, PANEL_TITLE);
-  const mine = infoRow(doc, MINE_LABEL, WIDE_ROW);
+  const { doc, rowShape } = ports;
+  const average = infoRow(doc, rowShape, PANEL_TITLE);
+  const mine = infoRow(doc, rowShape, MINE_LABEL, rowShape.starsRowStyle);
   const stars = createClosedHost(
     doc,
     "span",

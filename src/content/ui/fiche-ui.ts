@@ -8,9 +8,12 @@ import { createFicheEpisodes, type FicheEpisodesPorts } from "./fiche-episodes";
 import type { FicheHandlers } from "./fiche-handlers";
 import { createHeroChip } from "./fiche-hero-chip";
 import type { HeroPlace } from "./fiche-hero-place";
-import { createFicheRows } from "./fiche-info-rows";
+import { createFicheRows, type FicheRowsPorts } from "./fiche-info-rows";
 
-export type FicheUiPorts = FicheActionsPorts & FicheEpisodesPorts & HeroPlace;
+export type FicheUiPorts = FicheRowsPorts &
+  FicheActionsPorts &
+  FicheEpisodesPorts &
+  HeroPlace;
 
 export function createFicheUi(ports: FicheUiPorts): {
   render(view: FicheView | undefined, handlers: FicheHandlers): void;

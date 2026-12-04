@@ -5,6 +5,7 @@
 
 import type { DejaVuAnchors } from "./deja-vu-button";
 import type { GridAnchors } from "./fiche-grid-dom";
+import type { InfoRowShape } from "./fiche-info-rows";
 import type { MaListeAnchors } from "./ma-liste-button";
 
 export const GRID: GridAnchors = {
@@ -16,6 +17,16 @@ export const GRID: GridAnchors = {
   vu: "button.dcf-vu",
   vuOff: "is-off",
   seasonDropdown: "button.dcf-season-dd",
+};
+
+export const PANEL = "aside.dcf-aside div.dca-panel";
+
+/** How Naka's own rows are made there, which our two rows copy. */
+export const ROW_SHAPE: InfoRowShape = {
+  rowClass: "dcf-info-row",
+  label: "span",
+  value: "span",
+  starsRowStyle: "",
 };
 
 export const MA_LISTE: MaListeAnchors = {

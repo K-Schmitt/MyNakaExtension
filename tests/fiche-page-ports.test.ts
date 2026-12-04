@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fichePagePorts } from "../src/content/ui/fiche-page-ports";
+import { GRID, PANEL, ROW_SHAPE } from "../src/content/ui/front-dom-nouveau";
 
 /** A document that answers only the exact selector strings it was given. */
 function docOf(one: Record<string, unknown>) {
@@ -18,7 +19,7 @@ function docOf(one: Record<string, unknown>) {
 }
 
 const timer = { set: () => 0, clear: () => {} };
-const PANEL = "section.nh-fiche-about dl.nh-fiche-facts";
+const DOM = { panel: PANEL, rowShape: ROW_SHAPE, grid: GRID };
 const BADGES = "header.nh-fiche-hero div.nh-fiche-badges";
 const RATING = "header.nh-fiche-hero div.nh-fiche-badges > span.nh-rating";
 const DROPDOWN = 'button.nh-select-trigger[aria-label="Saison"]';
@@ -42,7 +43,7 @@ describe("the title page's ports in the real document", () => {
     (port, sel) => {
       const found = { name: port };
       const { doc, asked } = docOf({ [sel]: found });
-      expect(fichePagePorts(doc, timer)[port]()).toBe(found);
+      expect(fichePagePorts(doc, timer, DOM)[port]()).toBe(found);
       expect(asked).toEqual([sel]);
     },
   );
@@ -50,7 +51,7 @@ describe("the title page's ports in the real document", () => {
   it.each(["panel", "badges", "rating"] as const)(
     "%s() is null when the doc has none",
     (port) => {
-      expect(fichePagePorts(docOf({}).doc, timer)[port]()).toBeNull();
+      expect(fichePagePorts(docOf({}).doc, timer, DOM)[port]()).toBeNull();
     },
   );
 
@@ -58,13 +59,17 @@ describe("the title page's ports in the real document", () => {
     const { doc, asked } = docOf({
       [DROPDOWN]: { textContent: "Saison 4 · 10 ép." },
     });
-    expect(fichePagePorts(doc, timer).dropdownSeason()).toBe(4);
+    expect(fichePagePorts(doc, timer, DOM).dropdownSeason()).toBe(4);
     expect(asked).toEqual([DROPDOWN]);
+  });
+
+  it("hands the UI the front's row shape", () => {
+    expect(fichePagePorts(docOf({}).doc, timer, DOM).rowShape).toBe(ROW_SHAPE);
   });
 
   it("tells the clock's time", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_234_567);
-    expect(fichePagePorts(docOf({}).doc, timer).now()).toBe(1_234_567);
+    expect(fichePagePorts(docOf({}).doc, timer, DOM).now()).toBe(1_234_567);
   });
 });

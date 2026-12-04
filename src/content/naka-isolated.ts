@@ -21,7 +21,13 @@ import { createEndUi } from "./ui/end-ui";
 import { gridPorts } from "./ui/fiche-grid-dom";
 import { fichePagePorts } from "./ui/fiche-page-ports";
 import { createFicheUi } from "./ui/fiche-ui";
-import { DEJA_VU, GRID, MA_LISTE } from "./ui/front-dom-nouveau";
+import {
+  DEJA_VU,
+  GRID,
+  MA_LISTE,
+  PANEL,
+  ROW_SHAPE,
+} from "./ui/front-dom-nouveau";
 import { homeRowPorts } from "./ui/home-row-page";
 import { createHomeRowUi } from "./ui/home-row-ui";
 import { maListePorts } from "./ui/ma-liste-button";
@@ -75,7 +81,13 @@ const blocks = wireBlocks({
   titleOf: createTitleLookup((contentId) => client.contentById(contentId)),
 });
 
-const ficheUi = createFicheUi(fichePagePorts(document, pageTimer));
+const ficheUi = createFicheUi(
+  fichePagePorts(document, pageTimer, {
+    panel: PANEL,
+    rowShape: ROW_SHAPE,
+    grid: GRID,
+  }),
+);
 let tab: NakaTabHandle | undefined;
 const fiche = createFicheController({
   ...createFicheWorkerPort((msg) => chrome.runtime.sendMessage(msg)),

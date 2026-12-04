@@ -4,6 +4,7 @@
 
 import type { DejaVuAnchors } from "./deja-vu-button";
 import type { GridAnchors } from "./fiche-grid-dom";
+import type { InfoRowShape } from "./fiche-info-rows";
 import type { MaListeAnchors } from "./ma-liste-button";
 
 export const GRID: GridAnchors = {
@@ -15,6 +16,16 @@ export const GRID: GridAnchors = {
   vu: "button.nh-ep-vu",
   vuOff: "is-off",
   seasonDropdown: 'button.nh-select-trigger[aria-label="Saison"]',
+};
+
+export const PANEL = "section.nh-fiche-about dl.nh-fiche-facts";
+
+/** How Naka's own rows are made there, which our two rows copy. */
+export const ROW_SHAPE: InfoRowShape = {
+  rowClass: "",
+  label: "dt",
+  value: "dd",
+  starsRowStyle: "grid-column: span 2",
 };
 
 export const MA_LISTE: MaListeAnchors = {

@@ -4,8 +4,10 @@
 import { createFicheController } from "../src/content/fiche-controller";
 import type { FicheView } from "../src/content/fiche-view";
 import type { EpisodeBox } from "../src/content/ui/fiche-episodes";
+import type { InfoRowShape } from "../src/content/ui/fiche-info-rows";
 import { seasonNumber } from "../src/content/ui/fiche-numbers";
 import { createFicheUi } from "../src/content/ui/fiche-ui";
+import { ROW_SHAPE } from "../src/content/ui/front-dom-nouveau";
 import { fakePorts } from "./fiche-controller-fakes";
 import { descendants, FakeDoc, FakeElement, type FakeNode } from "./ui-fakes";
 
@@ -170,6 +172,7 @@ export function fakeUi(
   path: string,
   boxes: FakeBox[] = [],
   clock: FakeClock = { now: 0, pending: [] },
+  look: Partial<{ rowShape: InfoRowShape }> = {},
 ) {
   const fake = fakePorts();
   const doc = new FakeDoc();
@@ -194,6 +197,7 @@ export function fakeUi(
   const dropdown = { label: undefined as string | undefined };
   const ui = createFicheUi({
     doc,
+    rowShape: look.rowShape ?? ROW_SHAPE,
     panel: () => kept.panel(),
     timer: clockTimer(clock),
     now: () => clock.now,
