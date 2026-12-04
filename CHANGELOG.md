@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] — Unreleased
+
+Naka 2.5 lets each account go back to its previous website. The extension now works on both.
+
+### Added
+
+- **Naka's classic pages**: when Naka serves its previous website, the « À traiter » row, the SensCritique
+  rows and actions of a title page, the episodes' stars, « Ma liste » and « Déjà vu » all work there as they
+  do on the new one; the SensCritique chip sits at the end of the title's details line.
+
 ## [2.0.0] — 2026-11-23
 
 Naka's new website. Version 1.0.0 does not work with it.
