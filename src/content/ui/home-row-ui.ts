@@ -13,11 +13,12 @@ import type { HomeView } from "./home-view";
 import { createRowHost } from "./row-host";
 import { createRowKeeper, type KeeperPorts } from "./row-keeper";
 import { clearRow, renderRow } from "./row-render";
-import { ROW_SHEET } from "./row-styles";
 import type { ReleasableWatch } from "./star-visibility";
 
 export type HomeRowPorts = {
   doc: DocLike;
+  /** The row's stylesheet, the front's own. */
+  sheet: string;
   /** The keeper's ports over the page's list, for the host just made. */
   keeper(host: ElementLike): KeeperPorts;
   watchSize: SizeWatch;
@@ -28,7 +29,7 @@ export type HomeRowPorts = {
 };
 
 function createRow(ports: HomeRowPorts) {
-  const { host, root } = createRowHost(ports.doc, ROW_SHEET);
+  const { host, root } = createRowHost(ports.doc, ports.sheet);
   return { root, keeper: createRowKeeper(ports.keeper(host)) };
 }
 

@@ -8,7 +8,10 @@ import { CHIP_DECLARATIONS } from "./fiche-hero-chip";
 import type { InfoRowShape } from "./fiche-info-rows";
 import type { FichePageDom } from "./fiche-page-ports";
 import { CHIP_SHEET } from "./fiche-styles";
+import { createRowPorts } from "./home-row-dom";
+import type { HomeRowDom } from "./home-row-page";
 import type { MaListeAnchors } from "./ma-liste-button";
+import { ROW_SHEET } from "./row-styles";
 
 export const GRID: GridAnchors = {
   box: "ol.nh-list > li.nh-ep-row",
@@ -51,3 +54,6 @@ export const HERO: FichePageDom["hero"] = {
   ],
   look: { declarations: CHIP_DECLARATIONS, sheet: CHIP_SHEET },
 };
+
+/** The home row: where it goes among Naka's rows, and its sheet. */
+export const HOME: HomeRowDom = { rowPorts: createRowPorts, sheet: ROW_SHEET };

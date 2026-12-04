@@ -2,8 +2,9 @@
 // timers, a ResizeObserver on the carousel's track and the tiles' visibility watch.
 
 import type { SizeWatch } from "./carousel";
-import { createRowPorts } from "./home-row-dom";
+import type { EndTimer } from "./end-poll";
 import type { HomeRowPorts } from "./home-row-ui";
+import type { KeeperPorts } from "./row-keeper";
 import { type ObserverWindow, pageSeenWatch } from "./star-visibility-dom";
 
 const pageTimer = {
@@ -21,12 +22,23 @@ const watchSize: SizeWatch = (track, onResize) => {
   return () => observer.disconnect();
 };
 
-export function homeRowPorts(doc: Document): HomeRowPorts {
+export type RowPortsMaker = (
+  doc: Document,
+  host: HTMLElement,
+  timer: EndTimer,
+  now: () => number,
+) => KeeperPorts;
+
+/** What the front gives the home row: its keeper's ports and its stylesheet. */
+export type HomeRowDom = { rowPorts: RowPortsMaker; sheet: string };
+
+export function homeRowPorts(doc: Document, home: HomeRowDom): HomeRowPorts {
   return {
     doc,
+    sheet: home.sheet,
     // The real document made the host, so it is a real element: the DOM binding moves it among Naka's rows.
     keeper: (host) =>
-      createRowPorts(doc, host as unknown as HTMLElement, pageTimer, () =>
+      home.rowPorts(doc, host as unknown as HTMLElement, pageTimer, () =>
         performance.now(),
       ),
     watchSize,

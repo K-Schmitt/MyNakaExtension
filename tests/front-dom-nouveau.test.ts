@@ -4,10 +4,13 @@ import {
   DEJA_VU,
   GRID,
   HERO,
+  HOME,
   MA_LISTE,
   PANEL,
   ROW_SHAPE,
 } from "../src/content/ui/front-dom-nouveau";
+import { createRowPorts } from "../src/content/ui/home-row-dom";
+import { ROW_SHEET } from "../src/content/ui/row-styles";
 
 // The literals of the 2.0.0 constants (8b2818c): a typo in the anchors fails here, not in a test built from them.
 const ACTION = "div.nh-fiche-actions > button.nh-fiche-act";
@@ -51,5 +54,14 @@ describe("the new front's anchors", () => {
       "display: inline-flex",
       "vertical-align: middle",
     ]);
+  });
+
+  it("hands the home row the new front's ports and sheet", () => {
+    expect(HOME.rowPorts).toBe(createRowPorts);
+    expect(HOME.sheet).toBe(ROW_SHEET);
+    // The title rule of 8b2818c, literally.
+    expect(HOME.sheet).toContain(
+      ".mn-head-title{margin:0;font:700 32px/1.2 var(--font-display, var(--mn-font));letter-spacing:-0.64px;color:var(--mn-color-text);}",
+    );
   });
 });

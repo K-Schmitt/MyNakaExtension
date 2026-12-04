@@ -25,7 +25,7 @@ const HANDLERS: HomeHandlers = {
 const VIEW = homeView([{ card: filmCard({ key: "movie:1", title: "Film" }) }]);
 
 // The row UI over a fake document; the keeper's DOM ports and the size watch are fakes that record.
-function world() {
+function world(sheet = ".s{}") {
   const doc = new FakeDoc();
   const log: string[] = [];
   const hosts: FakeElement[] = [];
@@ -34,6 +34,7 @@ function world() {
   const vis = fakeVisibility();
   const ui = createHomeRowUi({
     doc,
+    sheet,
     seen: vis.seen,
     keeper: (host) => {
       hosts.push(host as FakeElement);
@@ -93,6 +94,14 @@ describe("createHomeRowUi", () => {
     expect(w.hosts).toHaveLength(1);
     expect(w.tracks()).toHaveLength(1);
     expect(w.log).toEqual(["watch", "apply after-reprendre"]);
+  });
+
+  it("gives the host the sheet the ports hand it", () => {
+    const w = world(".x{}");
+    w.ui.show(VIEW, HANDLERS);
+    const style = w.hosts[0]?.shadow.children[0] as FakeElement;
+    expect(style.tag).toBe("style");
+    expect(style.textContent).toBe(".x{}");
   });
 
   it("hide empties the root, stops the keeper and detaches the host", () => {

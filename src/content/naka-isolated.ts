@@ -25,6 +25,7 @@ import {
   DEJA_VU,
   GRID,
   HERO,
+  HOME,
   MA_LISTE,
   PANEL,
   ROW_SHAPE,
@@ -77,7 +78,7 @@ const blocks = wireBlocks({
     pageSeenWatch(window as unknown as ObserverWindow),
     (onChange) => watchPlayerPanels(document, observeBody, onChange),
   ),
-  homeUi: createHomeRowUi(homeRowPorts(document)),
+  homeUi: createHomeRowUi(homeRowPorts(document, HOME)),
   now: () => Date.now(),
   titleOf: createTitleLookup((contentId) => client.contentById(contentId)),
 });
