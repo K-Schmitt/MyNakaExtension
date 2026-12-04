@@ -1,7 +1,8 @@
-// Naka's own « Ma liste » button on a title page: the first `button.nh-btn` of `div.dcpl-split`. In the list it
-// carries `.is-on` and the title « Retirer de Ma liste »; out of it, `.nh-btn-card` and « Ajouter à Ma liste ».
-// The second child, `button.dcpl-split-toggle` (playlists), is ignored. Clicking it lets Naka's page send its own
-// request and update the class, so the button stays right after our writes. Read only, but for that one click.
+// Naka's own « Ma liste » button on a title page, found and read through the anchors of the front in use
+// (front-dom-nouveau.ts, front-dom-ancien.ts): its selector, and the class it carries while the title is
+// listed. Clicking it lets Naka's page send its own request and update the class, so the button stays right
+// after our writes. Read only, but for that one click.
+
 
 import type { FichePorts } from "../fiche-ports";
 

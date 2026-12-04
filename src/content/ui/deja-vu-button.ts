@@ -1,9 +1,10 @@
-// Naka's own « Déjà vu » button on a film page: in `div.nh-fiche-actions`, `button.nh-fiche-act` titled
-// « Marquer comme vu » while off and « Retirer des titres vus » once on. An episode's is the « Vu » button of
-// its row (fiche-grid-dom). Read, and clicked once: `clickDejaVu` only on an off button (to light it, after a
-// rating), `clickDejaVuOff` only on a lit film button (to take the title out of the seen ones, after « Annuler »
-// or « Retirer la note »), so each click turns it one way only. Naka's page then sends its own request and the
-// button follows.
+// Naka's own « Déjà vu » button on a film page, found through the anchors of the front in use
+// (front-dom-nouveau.ts, front-dom-ancien.ts): one selector while it is off, one while it is on. An episode's
+// is the « Vu » button of its row (fiche-grid-dom). Read, and clicked once: `clickDejaVu` only on an off
+// button (to light it, after a rating), `clickDejaVuOff` only on a lit film button (to take the title out of
+// the seen ones, after « Annuler » or « Retirer la note »), so each click turns it one way only. Naka's page
+// then sends its own request and the button follows.
+
 
 import type { FichePorts } from "../fiche-ports";
 import {
