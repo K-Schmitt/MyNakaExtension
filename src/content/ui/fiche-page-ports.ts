@@ -8,21 +8,38 @@ import {
   episodeBoxes,
   type GridAnchors,
 } from "./fiche-grid-dom";
-import type { HeroBadges, HeroRating } from "./fiche-hero-place";
+import type { ChipLook } from "./fiche-hero-chip";
+import type { HeroBadges, HeroRating, HeroSpot } from "./fiche-hero-place";
 import type { InfoRowShape } from "./fiche-info-rows";
 import { watchPage } from "./fiche-page-watch";
 import type { PanelElement } from "./fiche-panel-dom";
 import type { FicheUiPorts } from "./fiche-ui";
 import { type ObserverWindow, pageSeenWatch } from "./star-visibility-dom";
 
-const BADGES = "header.nh-fiche-hero div.nh-fiche-badges";
-
 /** What the front shown says of its title page: the info panel, the shape of its rows, the episode grid. */
 export type FichePageDom = {
   panel: string;
   rowShape: InfoRowShape;
   grid: GridAnchors;
+  hero: { spots: readonly HeroSpot[]; look: ChipLook };
 };
+
+/** The first place whose badges the document has, with those badges. */
+function activeSpot(
+  doc: Document,
+  spots: readonly HeroSpot[],
+): { spot: HeroSpot; badges: Element } | null {
+  for (const spot of spots) {
+    const badges = doc.querySelector(spot.badges);
+    if (badges !== null) return { spot, badges };
+  }
+  return null;
+}
+
+function spotRating(doc: Document, spots: readonly HeroSpot[]): Element | null {
+  const rating = activeSpot(doc, spots)?.spot.rating;
+  return rating === undefined ? null : doc.querySelector(rating);
+}
 
 export function fichePagePorts(
   doc: Document,
@@ -37,11 +54,12 @@ export function fichePagePorts(
     timer,
     now: () => Date.now(),
     dropdownSeason: () => dropdownSeason(doc, dom.grid),
-    badges: () => doc.querySelector(BADGES) as unknown as HeroBadges | null,
+    chipLook: dom.hero.look,
+    badges: () =>
+      (activeSpot(doc, dom.hero.spots)?.badges ??
+        null) as unknown as HeroBadges | null,
     rating: () =>
-      doc.querySelector(
-        `${BADGES} > span.nh-rating`,
-      ) as unknown as HeroRating | null,
+      spotRating(doc, dom.hero.spots) as unknown as HeroRating | null,
     boxes: () => episodeBoxes(doc, dom.grid),
     watch: (onChange) => watchPage(doc, onChange),
     // One visibility observer for the page's star rows and write buttons.

@@ -24,6 +24,7 @@ import { createFicheUi } from "./ui/fiche-ui";
 import {
   DEJA_VU,
   GRID,
+  HERO,
   MA_LISTE,
   PANEL,
   ROW_SHAPE,
@@ -86,6 +87,7 @@ const ficheUi = createFicheUi(
     panel: PANEL,
     rowShape: ROW_SHAPE,
     grid: GRID,
+    hero: HERO,
   }),
 );
 let tab: NakaTabHandle | undefined;

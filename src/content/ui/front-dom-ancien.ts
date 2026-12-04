@@ -5,7 +5,10 @@
 
 import type { DejaVuAnchors } from "./deja-vu-button";
 import type { GridAnchors } from "./fiche-grid-dom";
+import { CHIP_DECLARATIONS } from "./fiche-hero-chip";
 import type { InfoRowShape } from "./fiche-info-rows";
+import type { FichePageDom } from "./fiche-page-ports";
+import { CHIP_SHEET_META } from "./fiche-styles";
 import type { MaListeAnchors } from "./ma-liste-button";
 
 export const GRID: GridAnchors = {
@@ -37,4 +40,22 @@ export const MA_LISTE: MaListeAnchors = {
 export const DEJA_VU: DejaVuAnchors = {
   off: 'div.dcf-actions > button.dc-btn-soft[title="Marquer comme vu"]',
   on: 'div.dcf-actions > button.dc-btn-soft[title="Retirer des titres vus"]',
+};
+
+/**
+ * Where the SensCritique chip goes in the title header: at the end of the meta line, which starts with Naka's
+ * rating; without that line, right after the title.
+ */
+export const HERO: FichePageDom["hero"] = {
+  spots: [
+    { badges: "section.dcf-hero div.dcf-hero-body p.dcf-meta" },
+    {
+      badges: "section.dcf-hero div.dcf-hero-body",
+      rating: "section.dcf-hero div.dcf-hero-body h1.dcf-title",
+    },
+  ],
+  look: {
+    declarations: [...CHIP_DECLARATIONS, "margin-left: 8px"],
+    sheet: CHIP_SHEET_META,
+  },
 };

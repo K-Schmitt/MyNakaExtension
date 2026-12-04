@@ -6,27 +6,30 @@ import type { FicheView } from "../fiche-view";
 import type { DocLike } from "./dom-like";
 import { HERO_CHIP_LABEL, heroChipText } from "./fiche-copy";
 import { chipPorts, type HeroPlace } from "./fiche-hero-place";
-import { CHIP_SHEET } from "./fiche-styles";
 import { createClosedHost } from "./row-host";
 import { createRowKeeper } from "./row-keeper";
 import { onTrustedClick } from "./trusted";
 
-const CHIP_DECLARATIONS = [
+export const CHIP_DECLARATIONS = [
   "all: initial",
   "display: inline-flex",
   "vertical-align: middle",
 ];
 
+/** How the front wants the chip drawn: its host's declarations and its stylesheet. */
+export type ChipLook = { declarations: readonly string[]; sheet: string };
+
 export type HeroChipPorts = HeroPlace & {
   doc: Pick<DocLike, "createElement">;
+  chipLook: ChipLook;
 };
 
 function createChip(ports: HeroChipPorts, onClick: () => void) {
   const { host, root } = createClosedHost(
     ports.doc,
     "span",
-    CHIP_DECLARATIONS,
-    CHIP_SHEET,
+    ports.chipLook.declarations,
+    ports.chipLook.sheet,
   );
   const button = ports.doc.createElement("button");
   button.setAttribute("type", "button");

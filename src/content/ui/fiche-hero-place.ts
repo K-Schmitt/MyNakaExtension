@@ -1,4 +1,4 @@
-// The keeper's ports over Naka's hero badges (`div.nh-fiche-badges`): our chip sits right after Naka's own
+// The keeper's ports over the hero badges: our chip sits right after Naka's own
 // rating, or at the end of the badges when there is none. Putting it where it already is does nothing, so the
 // keeper cannot loop on its own insertion. Without the badges, nothing is placed.
 
@@ -17,6 +17,9 @@ export type HeroRating = {
   readonly nextElementSibling: object | null;
   after(node: ElementLike): void;
 };
+
+/** One place the chip can go: into `badges`, right after `rating` when the page has it, else last. */
+export type HeroSpot = { badges: string; rating?: string };
 
 export type HeroPlace = {
   /** Naka's badges in the hero, or null when the page shows none. */

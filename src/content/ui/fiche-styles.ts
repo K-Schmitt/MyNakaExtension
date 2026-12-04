@@ -55,8 +55,16 @@ const PANEL_STARS_RULES = [
 export const PANEL_STARS_SHEET: string =
   EPISODE_STARS_SHEET + PANEL_STARS_RULES.join("");
 
+function chipSheet(height: string, font: string): string {
+  return (
+    themeCss(":host") +
+    `.mn-chip{display:inline-flex;align-items:center;height:${height};box-sizing:border-box;padding:0 8px;font:${font} var(--mn-font);color:var(--mn-color-text);background:var(--mn-color-surface-raised);border:1px solid var(--mn-color-border);border-radius:var(--mn-radius-pill);cursor:pointer;}` +
+    ".mn-chip:focus-visible{outline:2px solid var(--mn-color-accent-text);outline-offset:2px;}"
+  );
+}
+
 // The chip in the hero badges: 23 px, the height of Naka's own rating badge.
-export const CHIP_SHEET: string =
-  themeCss(":host") +
-  ".mn-chip{display:inline-flex;align-items:center;height:23px;box-sizing:border-box;padding:0 8px;font:600 13px/21px var(--mn-font);color:var(--mn-color-text);background:var(--mn-color-surface-raised);border:1px solid var(--mn-color-border);border-radius:var(--mn-radius-pill);cursor:pointer;}" +
-  ".mn-chip:focus-visible{outline:2px solid var(--mn-color-accent-text);outline-offset:2px;}";
+export const CHIP_SHEET: string = chipSheet("23px", "600 13px/21px");
+
+// The chip in a line of text: 20 px, the plan's value, to adjust at the check if the line grows.
+export const CHIP_SHEET_META: string = chipSheet("20px", "600 12px/18px");

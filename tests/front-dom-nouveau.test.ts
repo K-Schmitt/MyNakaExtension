@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { CHIP_SHEET } from "../src/content/ui/fiche-styles";
 import {
   DEJA_VU,
   GRID,
+  HERO,
   MA_LISTE,
   PANEL,
   ROW_SHAPE,
@@ -37,5 +39,17 @@ describe("the new front's anchors", () => {
       value: "dd",
       starsRowStyle: "grid-column: span 2",
     });
+    expect(HERO.spots).toEqual([
+      {
+        badges: "header.nh-fiche-hero div.nh-fiche-badges",
+        rating: "header.nh-fiche-hero div.nh-fiche-badges > span.nh-rating",
+      },
+    ]);
+    expect(HERO.look.sheet).toBe(CHIP_SHEET);
+    expect(HERO.look.declarations).toEqual([
+      "all: initial",
+      "display: inline-flex",
+      "vertical-align: middle",
+    ]);
   });
 });
