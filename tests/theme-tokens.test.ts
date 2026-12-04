@@ -45,17 +45,18 @@ describe("themeCss", () => {
     );
   });
 
-  it("reads the hover accent from Naka's --color-accent-light, which replaced --color-naka-500", () => {
+  it("reads the hover accent from the classic front's --color-naka-500, then the new front's --color-accent-light", () => {
     const css = themeCss(":host");
     expect(css).toContain(
-      "--mn-color-accent-hover:var(--color-accent-light,#B89352);",
+      "--mn-color-accent-hover:var(--color-naka-500,var(--color-accent-light,#B89352));",
     );
-    expect(css).not.toContain("--color-naka-500");
+    expect(css.split("--color-naka-500")).toHaveLength(2);
   });
 
   it("keeps the fixed copy on the extension page", () => {
     const css = themeCss(":root");
     expect(css).toContain("--mn-color-surface:#1D1915;");
+    expect(css).toContain("--mn-color-accent-hover:#B89352;");
     expect(css).not.toContain("var(--color-");
   });
 

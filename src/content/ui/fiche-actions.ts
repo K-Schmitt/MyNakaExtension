@@ -1,4 +1,4 @@
-// The actions under Naka's « À propos » facts: a closed host right after `dl.nh-fiche-facts`, kept there by the
+// The actions under Naka's « À propos » facts: a closed host right after the facts list, kept there by the
 // row keeper whenever Naka redraws the section. It holds the product's actions (fiche-product-actions:
 // « Voir sur SensCritique », « Annuler » or « Retirer la note », the protected-title line) or, without a
 // product, every rare state of the title (fiche-rare-states) with the search field and « Réessayer ».

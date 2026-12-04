@@ -31,24 +31,27 @@ export const THEME = {
   motion: "150ms",
 } as const;
 
-const NAKA_VARS: Readonly<Partial<Record<keyof typeof THEME.color, string>>> = {
-  bg: "--color-bg-primary",
-  surface: "--color-bg-card",
-  surfaceRaised: "--color-bg-elevated",
-  surfaceHover: "--color-bg-hover",
-  border: "--color-border",
-  text: "--color-text-primary",
-  textSecondary: "--color-text-secondary",
-  accent: "--color-accent",
-  accentHover: "--color-accent-light",
-  accentSelected: "--color-accent-soft",
-  accentText: "--color-accent",
-  onAccent: "--color-accent-foreground",
-  starEmpty: "--color-text-muted",
-  starFilled: "--color-accent",
-  warningText: "--color-rating-mid",
-  successText: "--color-rating-good",
-};
+type NakaVar = string | readonly [string, ...string[]];
+
+const NAKA_VARS: Readonly<Partial<Record<keyof typeof THEME.color, NakaVar>>> =
+  {
+    bg: "--color-bg-primary",
+    surface: "--color-bg-card",
+    surfaceRaised: "--color-bg-elevated",
+    surfaceHover: "--color-bg-hover",
+    border: "--color-border",
+    text: "--color-text-primary",
+    textSecondary: "--color-text-secondary",
+    accent: "--color-accent",
+    accentHover: ["--color-naka-500", "--color-accent-light"],
+    accentSelected: "--color-accent-soft",
+    accentText: "--color-accent",
+    onAccent: "--color-accent-foreground",
+    starEmpty: "--color-text-muted",
+    starFilled: "--color-accent",
+    warningText: "--color-rating-mid",
+    successText: "--color-rating-good",
+  };
 
 const NAKA_FONT = `var(--font-sans, Inter), ${THEME.font.replace(/^Inter, /, "")}`;
 
@@ -66,10 +69,16 @@ function group(
   );
 }
 
+function nakaFallbackChain(names: NakaVar, fixed: string): string {
+  const list = typeof names === "string" ? [names] : names;
+  return list.reduceRight((inner, name) => `var(${name},${inner})`, fixed);
+}
+
 function colors(scope: ":host" | ":root"): string[] {
   return Object.entries(THEME.color).map(([key, value]) => {
     const naka = NAKA_VARS[key as keyof typeof THEME.color];
-    const shown = scope === ":host" && naka ? `var(${naka},${value})` : value;
+    const shown =
+      scope === ":host" && naka ? nakaFallbackChain(naka, value) : value;
     return `--mn-color-${kebab(key)}:${shown};`;
   });
 }

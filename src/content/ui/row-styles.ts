@@ -7,10 +7,13 @@ import { BLOCK_RULES, REDUCED_MOTION_RULE } from "./block-styles";
 
 const v = (name: string): string => `var(--mn-${name})`;
 
-const HEAD_RULES = [
+const TITLE_NOUVEAU = `.mn-head-title{margin:0;font:700 32px/1.2 var(--font-display, ${v("font")});letter-spacing:-0.64px;color:${v("color-text")};}`;
+const TITLE_ANCIEN = `.mn-head-title{margin:0;font:700 18px/24px ${v("font")};color:${v("color-text")};}`;
+
+const headRules = (title: string): string[] => [
   `.mn-head{display:flex;align-items:flex-end;justify-content:space-between;gap:${v("space-3")};font:${v("text-body")} ${v("font")};color:${v("color-text")};margin-bottom:${v("space-3")};}`,
   `.mn-head-text{min-width:0;}`,
-  `.mn-head-title{margin:0;font:700 32px/1.2 var(--font-display, ${v("font")});letter-spacing:-0.64px;color:${v("color-text")};}`,
+  title,
   `.mn-head-sub{font:13px/18px ${v("font")};color:${v("color-text-secondary")};}`,
   `.mn-arrows{display:flex;gap:${v("space-2")};flex:0 0 auto;}`,
   `.mn-arrow{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;font:400 22px/1 ${v("font")};color:${v("color-text")};background:${v("color-surface-raised")};border:1px solid ${v("color-border")};border-radius:${v("radius-pill")};cursor:pointer;transition:background ${v("motion")};}`,
@@ -53,13 +56,18 @@ export const CHOICE_RULES = [
   `.mn-tile--poster .mn-tile-body{position:relative;flex:0 0 auto;margin-top:auto;padding-top:40px;background:linear-gradient(to bottom, transparent, color-mix(in srgb, ${v("color-bg")} 94%, transparent) 45%);}`,
 ];
 
-const ROW_RULES = [
-  ...BLOCK_RULES,
-  ...HEAD_RULES,
-  ...TRACK_RULES,
-  ...TILE_RULES,
-  ...CHOICE_RULES,
-  REDUCED_MOTION_RULE,
-].join("");
+const rowRules = (title: string): string =>
+  [
+    ...BLOCK_RULES,
+    ...headRules(title),
+    ...TRACK_RULES,
+    ...TILE_RULES,
+    ...CHOICE_RULES,
+    REDUCED_MOTION_RULE,
+  ].join("");
 
-export const ROW_SHEET: string = themeCss(":host") + ROW_RULES;
+const sheetWith = (title: string): string =>
+  themeCss(":host") + rowRules(title);
+
+export const ROW_SHEET: string = sheetWith(TITLE_NOUVEAU);
+export const ROW_SHEET_ANCIEN: string = sheetWith(TITLE_ANCIEN);

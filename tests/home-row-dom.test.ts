@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRowPorts } from "../src/content/ui/home-row-dom";
 import { type ListSnapshot, rowMove } from "../src/content/ui/row-place";
-import { ROW_SHEET } from "../src/content/ui/row-styles";
+import { ROW_SHEET, ROW_SHEET_ANCIEN } from "../src/content/ui/row-styles";
 
 type H2 = { text: string; id?: string; nh?: boolean; left?: number };
 type Init = { h2?: H2; carousel?: boolean; left?: number };
@@ -215,5 +215,24 @@ describe("the row title's style", () => {
       "font:700 32px/1.2 var(--font-display, var(--mn-font))",
     );
     expect(ROW_SHEET).toContain("letter-spacing:-0.64px");
+  });
+
+  it("keeps the classic front's title at 18 px", () => {
+    expect(ROW_SHEET_ANCIEN).toContain("font:700 18px/24px var(--mn-font)");
+    // The rest of the sheet has a 32 px arrow and a card's letter-spacing: only the title rule is checked.
+    const title = ROW_SHEET_ANCIEN.match(/\.mn-head-title\{[^}]*\}/)?.[0] ?? "";
+    expect(title).not.toContain("32px");
+    expect(title).not.toContain("letter-spacing");
+  });
+
+  it("differs from the new front's sheet by the title rule only", () => {
+    const rule = /\.mn-head-title\{[^}]*\}/;
+    const classic = ROW_SHEET_ANCIEN.match(rule)?.[0] ?? "";
+    expect(classic).not.toBe("");
+    const swapped = ROW_SHEET_ANCIEN.replace(
+      rule,
+      ROW_SHEET.match(rule)?.[0] ?? "",
+    );
+    expect(swapped).toBe(ROW_SHEET);
   });
 });

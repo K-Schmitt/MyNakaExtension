@@ -7,6 +7,7 @@ import {
   episodeVuState,
   gridPorts,
 } from "../src/content/ui/fiche-grid-dom";
+import { GRID } from "../src/content/ui/front-dom-nouveau";
 
 type Slice = {
   textContent?: string | null;
@@ -50,7 +51,7 @@ describe("the episode rows of Naka's grid", () => {
   it("lists the li.nh-ep-row of ol.nh-list and nothing else", () => {
     const row = node({});
     const { doc, asked } = docOf({}, { [ROW]: [row] });
-    const boxes = episodeBoxes(doc);
+    const boxes = episodeBoxes(doc, GRID);
     expect(asked).toEqual([ROW]);
     expect(boxes.map((b) => b.key)).toEqual([row]);
   });
@@ -60,14 +61,14 @@ describe("the episode rows of Naka's grid", () => {
       "span.nh-ep-num": { textContent: "12" },
       "span.nh-row-title": { textContent: "Pilote" },
     });
-    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc);
+    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc, GRID);
     expect(box).toBeDefined();
     expect(box?.code()).toBe("12");
     expect(box?.title()).toBe("Pilote");
   });
 
   it("reads nothing from a row without them", () => {
-    const [box] = episodeBoxes(docOf({}, { [ROW]: [node({})] }).doc);
+    const [box] = episodeBoxes(docOf({}, { [ROW]: [node({})] }).doc, GRID);
     expect(box).toBeDefined();
     expect(box?.code()).toBeUndefined();
     expect(box?.title()).toBeUndefined();
@@ -80,7 +81,7 @@ describe("the episode rows of Naka's grid", () => {
       after: (h: unknown) => calls.push(h),
     };
     const row = node({ "span.nh-row-title": title });
-    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc);
+    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc, GRID);
     expect(box).toBeDefined();
     box?.placeStars(host);
     expect(calls).toEqual([host]);
@@ -93,14 +94,14 @@ describe("the episode rows of Naka's grid", () => {
       after: (h: unknown) => calls.push(h),
     };
     const row = node({ "span.nh-row-title": title });
-    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc);
+    const [box] = episodeBoxes(docOf({}, { [ROW]: [row] }).doc, GRID);
     expect(box).toBeDefined();
     box?.placeStars(host);
     expect(calls).toEqual([]);
   });
 
   it("does nothing without a title to follow", () => {
-    const [box] = episodeBoxes(docOf({}, { [ROW]: [node({})] }).doc);
+    const [box] = episodeBoxes(docOf({}, { [ROW]: [node({})] }).doc, GRID);
     expect(box).toBeDefined();
     expect(() => box?.placeStars(host)).not.toThrow();
   });
@@ -109,7 +110,7 @@ describe("the episode rows of Naka's grid", () => {
 describe("the grid and the season dropdown", () => {
   const ports = (one: Record<string, Slice | null>) => {
     const { doc, asked } = docOf(one);
-    return { asked, ...gridPorts(doc, () => 800) };
+    return { asked, ...gridPorts(doc, () => 800, GRID) };
   };
 
   it("finds the grid by ol.nh-list > li.nh-ep-row", () => {
@@ -136,7 +137,7 @@ describe("the grid and the season dropdown", () => {
   it("tells no dropdown from a dropdown that names no season", () => {
     const sel = 'button.nh-select-trigger[aria-label="Saison"]';
     const read = (one: Record<string, Slice | null>) =>
-      dropdownSeason(docOf(one).doc as unknown as Document);
+      dropdownSeason(docOf(one).doc as unknown as Document, GRID);
     expect(read({ [sel]: { textContent: "Saison 3 · 8 ép." } })).toBe(3);
     expect(read({ [sel]: { textContent: "Spéciaux" } })).toBeUndefined();
     expect(read({})).toBeNull();
@@ -165,9 +166,9 @@ describe("the « Vu » button of an episode row", () => {
     const off = vuRow("3", ["nh-ep-vu", "is-off"]);
     const on = vuRow("4", ["nh-ep-vu"]);
     const { doc, asked } = docOf({}, { [ROW]: [off.row, on.row] });
-    expect(episodeVuState(doc, 3)).toBe(false);
-    expect(episodeVuState(doc, 4)).toBe(true);
-    expect(episodeVuState(doc, 5)).toBeUndefined();
+    expect(episodeVuState(doc, 3, GRID)).toBe(false);
+    expect(episodeVuState(doc, 4, GRID)).toBe(true);
+    expect(episodeVuState(doc, 5, GRID)).toBeUndefined();
     expect(asked).toEqual([ROW, ROW, ROW]);
   });
 
@@ -175,8 +176,54 @@ describe("the « Vu » button of an episode row", () => {
     const one = vuRow("3", ["nh-ep-vu", "is-off"]);
     const two = vuRow("4", ["nh-ep-vu", "is-off"]);
     const { doc } = docOf({}, { [ROW]: [one.row, two.row] });
-    clickEpisodeVu(doc, 4);
+    clickEpisodeVu(doc, 4, GRID);
     expect([one.button.clicks, two.button.clicks]).toEqual([0, 1]);
-    expect(() => clickEpisodeVu(doc, 9)).not.toThrow();
+    expect(() => clickEpisodeVu(doc, 9, GRID)).not.toThrow();
+  });
+});
+
+describe("the badge host in the thumb of a row", () => {
+  const thumbAt = () => {
+    const appended: unknown[] = [];
+    const thumb = {
+      children: [],
+      getBoundingClientRect: () => ({ top: 0, left: 0, right: 100 }),
+      append: (h: unknown) => appended.push(h),
+    };
+    return { thumb, appended };
+  };
+  const badgeHost = (parent: unknown = null) => {
+    const set: string[][] = [];
+    const el = {
+      parentNode: parent,
+      style: {
+        setProperty: (...args: string[]) => set.push(args),
+      },
+    };
+    return { el: el as unknown as ElementLike, set };
+  };
+  const boxOf = (parts: Record<string, Slice | null>) =>
+    episodeBoxes(docOf({}, { [ROW]: [node(parts)] }).doc, GRID)[0];
+
+  it("puts it in span.nh-ep-thumb with its right offset", () => {
+    const { thumb, appended } = thumbAt();
+    const { el, set } = badgeHost();
+    boxOf({ "span.nh-ep-thumb": thumb as unknown as Slice })?.placeBadge(el);
+    expect(appended).toEqual([el]);
+    expect(set).toEqual([["right", "8px", "important"]]);
+  });
+
+  it("leaves it alone when already inside", () => {
+    const { thumb, appended } = thumbAt();
+    const { el, set } = badgeHost(thumb);
+    boxOf({ "span.nh-ep-thumb": thumb as unknown as Slice })?.placeBadge(el);
+    expect(appended).toEqual([]);
+    expect(set).toEqual([]);
+  });
+
+  it("does nothing without a thumb", () => {
+    const { el, set } = badgeHost();
+    expect(() => boxOf({})?.placeBadge(el)).not.toThrow();
+    expect(set).toEqual([]);
   });
 });

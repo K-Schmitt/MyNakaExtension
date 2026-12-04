@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { HERO_CHIP_LABEL, heroChipText } from "../src/content/ui/fiche-copy";
+import { CHIP_SHEET, CHIP_SHEET_META } from "../src/content/ui/fiche-styles";
+import {
+  HERO as HERO_ANCIEN,
+  ROW_SHAPE as ROW_ANCIEN,
+} from "../src/content/ui/front-dom-ancien";
 import type { FicheInfo } from "../src/ext/fiche-answers";
 import {
   FILM_PATH,
@@ -117,5 +122,34 @@ describe("hero chip", () => {
     const t = await film(linked(55, 8));
     t.controller.path("/home");
     expect(t.chip()).toBeUndefined();
+  });
+});
+
+describe("hero chip look", () => {
+  it("makes the host with the front's declarations and sheet", async () => {
+    const t = fakeUi(FILM_PATH, [], undefined, {
+      rowShape: ROW_ANCIEN,
+      chipLook: HERO_ANCIEN.look,
+    });
+    t.controller.event(ficheEvent());
+    t.ofType("fiche-info")[0]?.answer(linked(55, 8));
+    await settle();
+    const host = (t.hero.badges.children as FakeElement[]).find(
+      (c) => c.shadowInit.length > 0,
+    ) as FakeElement;
+    expect(host.style.cssText).toBe(
+      "all: initial !important; display: inline-flex !important; vertical-align: middle !important; margin-left: 8px !important;",
+    );
+    const style = host.shadow.children.find(
+      (c) => (c as FakeElement).tag === "style",
+    ) as FakeElement;
+    expect(style.textContent).toBe(CHIP_SHEET_META);
+  });
+
+  it("sizes the chip to a line of text in the classic header", () => {
+    expect(CHIP_SHEET_META).toContain("height:20px");
+    expect(CHIP_SHEET_META).toContain("font:600 12px/18px var(--mn-font)");
+    expect(CHIP_SHEET_META).not.toContain("height:23px");
+    expect(CHIP_SHEET).toContain("height:23px");
   });
 });

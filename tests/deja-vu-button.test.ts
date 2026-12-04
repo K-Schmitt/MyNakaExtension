@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DejaVuDoc, dejaVuPorts } from "../src/content/ui/deja-vu-button";
+import { DEJA_VU, GRID } from "../src/content/ui/front-dom-nouveau";
 
 const ACTIONS = "div.nh-fiche-actions > button.nh-fiche-act";
 const OFF = `${ACTIONS}[title="Marquer comme vu"]`;
@@ -29,48 +30,56 @@ function docOf(found: Record<string, ReturnType<typeof button>>) {
 
 describe("Naka's film « Déjà vu » button", () => {
   it("reads off through « Marquer comme vu »", () => {
-    expect(dejaVuPorts(docOf({ [OFF]: button() }).doc).dejaVu()).toBe(false);
+    expect(
+      dejaVuPorts(docOf({ [OFF]: button() }).doc, DEJA_VU, GRID).dejaVu(),
+    ).toBe(false);
   });
 
   it("reads on through « Retirer des titres vus »", () => {
-    expect(dejaVuPorts(docOf({ [ON]: button() }).doc).dejaVu()).toBe(true);
+    expect(
+      dejaVuPorts(docOf({ [ON]: button() }).doc, DEJA_VU, GRID).dejaVu(),
+    ).toBe(true);
   });
 
   it("reads undefined without a button", () => {
     const { doc, asked } = docOf({});
-    expect(dejaVuPorts(doc).dejaVu()).toBeUndefined();
+    expect(dejaVuPorts(doc, DEJA_VU, GRID).dejaVu()).toBeUndefined();
     expect(asked).toEqual([OFF, ON]);
   });
 
   it("clicks the lit-off button once", () => {
     const off = button();
-    dejaVuPorts(docOf({ [OFF]: off }).doc).clickDejaVu();
+    dejaVuPorts(docOf({ [OFF]: off }).doc, DEJA_VU, GRID).clickDejaVu();
     expect(off.clicks).toBe(1);
   });
 
   it("never clicks a button that is already on", () => {
     const on = button();
-    dejaVuPorts(docOf({ [ON]: on }).doc).clickDejaVu();
+    dejaVuPorts(docOf({ [ON]: on }).doc, DEJA_VU, GRID).clickDejaVu();
     expect(on.clicks).toBe(0);
   });
 
   it("clicks nothing off screen", () => {
-    expect(() => dejaVuPorts(docOf({}).doc).clickDejaVu()).not.toThrow();
+    expect(() =>
+      dejaVuPorts(docOf({}).doc, DEJA_VU, GRID).clickDejaVu(),
+    ).not.toThrow();
   });
 
   it("turns a lit button off with one click", () => {
     const on = button();
-    dejaVuPorts(docOf({ [ON]: on }).doc).clickDejaVuOff();
+    dejaVuPorts(docOf({ [ON]: on }).doc, DEJA_VU, GRID).clickDejaVuOff();
     expect(on.clicks).toBe(1);
   });
 
   it("never turns on a button that is off", () => {
     const off = button();
-    dejaVuPorts(docOf({ [OFF]: off }).doc).clickDejaVuOff();
+    dejaVuPorts(docOf({ [OFF]: off }).doc, DEJA_VU, GRID).clickDejaVuOff();
     expect(off.clicks).toBe(0);
   });
 
   it("turns nothing off off screen", () => {
-    expect(() => dejaVuPorts(docOf({}).doc).clickDejaVuOff()).not.toThrow();
+    expect(() =>
+      dejaVuPorts(docOf({}).doc, DEJA_VU, GRID).clickDejaVuOff(),
+    ).not.toThrow();
   });
 });

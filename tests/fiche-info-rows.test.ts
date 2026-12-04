@@ -4,6 +4,7 @@ import {
   EPISODE_STARS_SHEET,
   PANEL_STARS_SHEET,
 } from "../src/content/ui/fiche-styles";
+import { ROW_SHAPE } from "../src/content/ui/front-dom-ancien";
 import type { FicheInfo } from "../src/ext/fiche-answers";
 import {
   FILM_PATH,
@@ -265,5 +266,44 @@ describe("the SensCritique rows in Naka's « À propos » facts", () => {
   it("leave no separate block: the old panel modules are gone", () => {
     expect(existsSync("src/content/ui/fiche-panel.ts")).toBe(false);
     expect(existsSync("src/content/ui/fiche-panel-block.ts")).toBe(false);
+  });
+});
+
+describe("the SensCritique rows in the classic front's info panel", () => {
+  async function classic() {
+    const t = fakeUi(FILM_PATH, [], undefined, { rowShape: ROW_SHAPE });
+    t.controller.event(ficheEvent());
+    t.ofType("fiche-info")[0]?.answer(product());
+    await settle();
+    return t;
+  }
+
+  it("copies the classic row shape: a div.dcf-info-row, a span label, a span value", async () => {
+    const t = await classic();
+    expect(t.kept.ours()).toHaveLength(2);
+    for (const row of t.kept.ours()) {
+      expect(row.tag).toBe("div");
+      expect(row.className).toBe("dcf-info-row");
+      expect(row.children.map((c) => (c as FakeElement).tag)).toEqual([
+        "span",
+        "span",
+      ]);
+    }
+  });
+
+  it("gives neither row an inline style", async () => {
+    const t = await classic();
+    for (const row of t.kept.ours()) expect(row.style.cssText).toBe("");
+  });
+
+  it("keeps them the last two children, in order", async () => {
+    const t = await classic();
+    expect(rowLabels(t.kept.panel()).slice(-2)).toEqual([
+      "SensCritique",
+      "Ta note",
+    ]);
+    const stars = deepParts(valueSpan(t.kept.ours()[1]) as FakeElement);
+    expect(starsOf(stars)).toHaveLength(10);
+    expect(checked(stars)).toEqual(["7 sur 10"]);
   });
 });

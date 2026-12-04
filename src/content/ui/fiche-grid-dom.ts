@@ -1,7 +1,7 @@
-// The title page's episode grid in the real document: its rows (`li.nh-ep-row` inside `ol.nh-list` only, so a
-// row elsewhere on the page never gets the shown season's stars) for the decorations, the season its dropdown
+// The title page's episode grid in the real document: its boxes for the decorations, the season its dropdown
 // names, whether the grid is there, which boxes are on screen. Read only: the only writes are our own hosts,
-// put in a box's thumb and after its title.
+// put in a box's thumb and after its title. The selectors come in as `GridAnchors`; each front's are in its own
+// file (front-dom-nouveau, front-dom-ancien).
 
 import type { FichePorts } from "../fiche-ports";
 import { badgeInsertOffset, type ThumbLayout } from "./fiche-badge-place";
@@ -9,14 +9,17 @@ import type { EpisodeBox } from "./fiche-episodes";
 import { episodeNumber, seasonNumber } from "./fiche-numbers";
 import { visibleFirstOrder } from "./fiche-visible-order";
 
-const BOX = "ol.nh-list > li.nh-ep-row";
-const CODE = "span.nh-ep-num";
-const THUMB = "span.nh-ep-thumb";
-const TITLE = "span.nh-row-title";
-const GRID = BOX;
-const VU = "button.nh-ep-vu";
-const VU_OFF = "is-off";
-const SEASON_DROPDOWN = 'button.nh-select-trigger[aria-label="Saison"]';
+/** What the grid reads of a front's page: selectors, and the class that marks a « Vu » button off. */
+export type GridAnchors = {
+  box: string;
+  code: string;
+  thumb: string;
+  title: string;
+  grid: string;
+  vu: string;
+  vuOff: string;
+  seasonDropdown: string;
+};
 
 const layoutOf = (thumb: Element, host: HTMLElement): ThumbLayout => ({
   holdsBadge: host.parentNode === thumb,
@@ -24,8 +27,8 @@ const layoutOf = (thumb: Element, host: HTMLElement): ThumbLayout => ({
   children: () => [...thumb.children].map((c) => c.getBoundingClientRect()),
 });
 
-function placeBadge(box: Element, host: HTMLElement): void {
-  const thumb = box.querySelector(THUMB);
+function placeBadge(box: Element, host: HTMLElement, grid: GridAnchors): void {
+  const thumb = box.querySelector(grid.thumb);
   const right = badgeInsertOffset(
     thumb === null ? undefined : layoutOf(thumb, host),
   );
@@ -34,31 +37,32 @@ function placeBadge(box: Element, host: HTMLElement): void {
   thumb.append(host);
 }
 
-function placeStars(box: Element, host: HTMLElement): void {
-  const title = box.querySelector(TITLE);
+function placeStars(box: Element, host: HTMLElement, grid: GridAnchors): void {
+  const title = box.querySelector(grid.title);
   if (title !== null && title.nextElementSibling !== host) title.after(host);
 }
 
 // The hosts are elements the real document made: real elements, which the binding can place.
-function boxOf(box: Element): EpisodeBox {
+function boxOf(box: Element, grid: GridAnchors): EpisodeBox {
   return {
     key: box,
-    code: () => box.querySelector(CODE)?.textContent,
-    title: () => box.querySelector(TITLE)?.textContent,
-    placeBadge: (host) => placeBadge(box, host as unknown as HTMLElement),
-    placeStars: (host) => placeStars(box, host as unknown as HTMLElement),
+    code: () => box.querySelector(grid.code)?.textContent,
+    title: () => box.querySelector(grid.title)?.textContent,
+    placeBadge: (host) => placeBadge(box, host as unknown as HTMLElement, grid),
+    placeStars: (host) => placeStars(box, host as unknown as HTMLElement, grid),
   };
 }
 
-export function episodeBoxes(doc: Document): EpisodeBox[] {
-  return [...doc.querySelectorAll(BOX)].map(boxOf);
+export function episodeBoxes(doc: Document, grid: GridAnchors): EpisodeBox[] {
+  return [...doc.querySelectorAll(grid.box)].map((box) => boxOf(box, grid));
 }
 
 /** The season Naka's dropdown names: null without a dropdown, undefined when it names none (« Spéciaux »). */
 export function dropdownSeason(
   doc: Pick<Document, "querySelector">,
+  grid: GridAnchors,
 ): number | null | undefined {
-  const dropdown = doc.querySelector(SEASON_DROPDOWN);
+  const dropdown = doc.querySelector(grid.seasonDropdown);
   return dropdown === null ? null : seasonNumber(dropdown.textContent);
 }
 
@@ -71,11 +75,12 @@ type VuButton = {
 function vuButtonOf(
   doc: Pick<Document, "querySelectorAll">,
   episode: number,
+  grid: GridAnchors,
 ): VuButton | null {
-  for (const row of doc.querySelectorAll(BOX)) {
-    const code = row.querySelector(CODE)?.textContent;
+  for (const row of doc.querySelectorAll(grid.box)) {
+    const code = row.querySelector(grid.code)?.textContent;
     if (episodeNumber(code) === episode)
-      return row.querySelector<HTMLElement>(VU);
+      return row.querySelector<HTMLElement>(grid.vu);
   }
   return null;
 }
@@ -84,18 +89,20 @@ function vuButtonOf(
 export function episodeVuState(
   doc: Pick<Document, "querySelectorAll">,
   episode: number,
+  grid: GridAnchors,
 ): boolean | undefined {
-  const button = vuButtonOf(doc, episode);
-  return button === null ? undefined : !button.classList.contains(VU_OFF);
+  const button = vuButtonOf(doc, episode, grid);
+  return button === null ? undefined : !button.classList.contains(grid.vuOff);
 }
 
 /** One click on this episode's « Vu » button when it is off; a lit button or none gets nothing. */
 export function clickEpisodeVu(
   doc: Pick<Document, "querySelectorAll">,
   episode: number,
+  grid: GridAnchors,
 ): void {
-  const button = vuButtonOf(doc, episode);
-  if (button?.classList.contains(VU_OFF)) button.click();
+  const button = vuButtonOf(doc, episode, grid);
+  if (button?.classList.contains(grid.vuOff)) button.click();
 }
 
 const onScreen = (box: Element, height: number): boolean => {
@@ -106,15 +113,16 @@ const onScreen = (box: Element, height: number): boolean => {
 export function gridPorts(
   doc: Document,
   viewportHeight: () => number,
+  grid: GridAnchors,
 ): Pick<FichePorts, "shownSeason" | "hasEpisodeGrid" | "visibleFirst"> {
   return {
-    shownSeason: () => dropdownSeason(doc) ?? undefined,
-    hasEpisodeGrid: () => doc.querySelector(GRID) !== null,
+    shownSeason: () => dropdownSeason(doc, grid) ?? undefined,
+    hasEpisodeGrid: () => doc.querySelector(grid.grid) !== null,
     visibleFirst(numbers) {
       const height = viewportHeight();
-      const visible = [...doc.querySelectorAll(BOX)]
+      const visible = [...doc.querySelectorAll(grid.box)]
         .filter((box) => onScreen(box, height))
-        .map((box) => episodeNumber(box.querySelector(CODE)?.textContent));
+        .map((box) => episodeNumber(box.querySelector(grid.code)?.textContent));
       return visibleFirstOrder(numbers, visible);
     },
   };

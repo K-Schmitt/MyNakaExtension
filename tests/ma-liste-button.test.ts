@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MA_LISTE } from "../src/content/ui/front-dom-nouveau";
 import {
   clickMaListe,
   isInMaListe,
@@ -39,17 +40,17 @@ describe("Naka's « Ma liste » button", () => {
   it("is found as the first button of the split control", () => {
     const button = inList();
     const { doc, asked } = docWith(button);
-    expect(maListeButton(doc)).toBe(button);
+    expect(maListeButton(doc, MA_LISTE)).toBe(button);
     expect(asked).toEqual(["div.dcpl-split > button.nh-btn:first-child"]);
   });
 
   it("is in « Ma liste » when it has .is-on", () => {
-    expect(isInMaListe(inList())).toBe(true);
-    expect(isInMaListe(outOfList())).toBe(false);
+    expect(isInMaListe(inList(), MA_LISTE)).toBe(true);
+    expect(isInMaListe(outOfList(), MA_LISTE)).toBe(false);
   });
 
   it("is not in « Ma liste » when it has only .nh-btn-card", () => {
-    expect(isInMaListe(nakaButton(["nh-btn-card"]))).toBe(false);
+    expect(isInMaListe(nakaButton(["nh-btn-card"]), MA_LISTE)).toBe(false);
   });
 
   it("is clicked once", () => {
@@ -61,15 +62,19 @@ describe("Naka's « Ma liste » button", () => {
 
 describe("the « Ma liste » ports", () => {
   it("read the button's state, undefined off screen", () => {
-    expect(maListePorts(docWith(inList()).doc).maListe()).toBe(true);
-    expect(maListePorts(docWith(outOfList()).doc).maListe()).toBe(false);
-    expect(maListePorts(docWith(null).doc).maListe()).toBeUndefined();
+    expect(maListePorts(docWith(inList()).doc, MA_LISTE).maListe()).toBe(true);
+    expect(maListePorts(docWith(outOfList()).doc, MA_LISTE).maListe()).toBe(
+      false,
+    );
+    expect(maListePorts(docWith(null).doc, MA_LISTE).maListe()).toBeUndefined();
   });
 
   it("click the button on screen, and nothing off screen", () => {
     const button = outOfList();
-    maListePorts(docWith(button).doc).clickMaListe();
+    maListePorts(docWith(button).doc, MA_LISTE).clickMaListe();
     expect(button.clicks).toBe(1);
-    expect(() => maListePorts(docWith(null).doc).clickMaListe()).not.toThrow();
+    expect(() =>
+      maListePorts(docWith(null).doc, MA_LISTE).clickMaListe(),
+    ).not.toThrow();
   });
 });
